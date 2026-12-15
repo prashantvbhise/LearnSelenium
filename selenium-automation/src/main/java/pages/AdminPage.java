@@ -1,34 +1,35 @@
 package pages;
 
+import java.time.Duration;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.Assert;
 
+import common.Oxd;
+import common.Waits;
 import common.WebDriverFactory;
 
+/** Admin > User Management > Users (the system user list). */
 public class AdminPage {
 
-	@FindBy(id = "btnAdd")
+	@FindBy(xpath = "//button[normalize-space()='Add']")
 	private WebElement addUserButton;
 
-	@FindBy(id="searchSystemUser_userName")
+	@FindBy(xpath = "//label[normalize-space()='Username']/ancestor::div[contains(@class,'oxd-input-group')]//input")
 	private WebElement searchByUserName;
-	
-	@FindBy(id="searchBtn")
+
+	@FindBy(xpath = "//button[@type='submit' and normalize-space()='Search']")
 	private WebElement searchBtn;
-	
-	@FindBy(xpath="//td[text()='No Records Found']")
-	private WebElement noRecordMsg;
-	
-	@FindBy(xpath="//a[contains(@href,'saveSystemUser?userId')]")
-	private WebElement searchResult;
-	
-	@FindBy(id="customerList")
-	private WebElement customerList;
-	
-	@FindBy(xpath="//input[contains(@id,'ohrmList_chkSelectRecord')]")
-	private WebElement resultChkBx;
+
+	/** "(N) Records Found" / "No Records Found" above the table. */
+	@FindBy(xpath = "//div[contains(@class,'orangehrm-horizontal-padding')]//span[contains(normalize-space(),'Found')]")
+	private WebElement recordCount;
 
 	public AdminPage() {
 
@@ -37,27 +38,33 @@ public class AdminPage {
 
 	public AddUserPage clickonAddUserButton() {
 
-		addUserButton.click();
+		Oxd.click(addUserButton);
+		Waits.urlContains("/admin/saveSystemUser");
 		AddUserPage au = new AddUserPage();
 		return au;
 	}
-	public AdminPage verifyAddedUserPresentOrNot(String strSearchByUserName, String strSearchResult) throws InterruptedException {
-		Thread.sleep(2000);
-		searchByUserName.sendKeys(strSearchByUserName);
-		searchBtn.click();
-		
-		//if (customerList.isDisplayed()) {
-			if (resultChkBx.isDisplayed()==false) {
-				Assert.assertEquals(noRecordMsg.isDisplayed(), true);
-				System.out.println(noRecordMsg.getText());		
-		}else {
-			Assert.assertEquals(searchResult.getText(), strSearchResult);
-			System.out.println(searchResult.getText());
-			
-		}return this;
-			
-		
-		
 
+	/**
+	 * Searches the user list by username and asserts that a row with the expected
+	 * username is shown.
+	 */
+	public AdminPage verifyAddedUserPresentOrNot(String strSearchByUserName, String strSearchResult) {
+		Waits.urlContains("/admin/viewSystemUsers");
+		Oxd.type(searchByUserName, strSearchByUserName);
+		Oxd.click(searchBtn);
+
+		// Username is the second cell of each row (after the checkbox).
+		By matchingRow = By.xpath("//div[@class='oxd-table-card']//div[@role='cell'][2][normalize-space()='"
+				+ strSearchResult + "']");
+		try {
+			new WebDriverWait(WebDriverFactory.getDriver(), Waits.DEFAULT_TIMEOUT)
+					.pollingEvery(Duration.ofMillis(250))
+					.until(ExpectedConditions.visibilityOfElementLocated(matchingRow));
+		} catch (TimeoutException e) {
+			Assert.fail("User '" + strSearchResult + "' not found after searching for '" + strSearchByUserName
+					+ "'. Page shows: " + recordCount.getText());
+		}
+		System.out.println("Found user: " + strSearchResult + " - " + recordCount.getText());
+		return this;
 	}
 }

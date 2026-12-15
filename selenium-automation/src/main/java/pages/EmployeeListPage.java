@@ -4,11 +4,13 @@ import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
 
+import common.Oxd;
+import common.Waits;
 import common.WebDriverFactory;
 
 public class EmployeeListPage {
 
-	@FindBy(id = "btnAdd")
+	@FindBy(xpath = "//button[normalize-space()='Add']")
 	private WebElement addEmployeeButton;
 
 	public EmployeeListPage() {
@@ -18,7 +20,8 @@ public class EmployeeListPage {
 
 	public AddEmployeePage clickonAddEmployeeButton() {
 
-		addEmployeeButton.click();
+		Oxd.click(addEmployeeButton);
+		Waits.urlContains("/pim/addEmployee");
 		AddEmployeePage ae = new AddEmployeePage();
 		return ae;
 	}

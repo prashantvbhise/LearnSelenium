@@ -6,6 +6,7 @@ import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
 import org.testng.Assert;
 
+import common.Waits;
 import common.WebDriverFactory;
 
 public class HomePage {
@@ -28,31 +29,26 @@ public class HomePage {
 	}
 
 	public HomePage verifyWelcomeMsg(String welcomeText) {
-		Assert.assertEquals(welcomeMsg.getText(), welcomeText);
+		Assert.assertEquals(Waits.text(welcomeMsg), welcomeText);
 		return this;
 	}
 
 	public AdminPage clickAdminLinks() {
-		
-		Actions act= new Actions(WebDriverFactory.getDriver());
-		act.moveToElement(adminLink).click().build().perform();
-		//act.moveToElement(adminLink).contextClick().build().perform();
-		//act.moveToElement(adminLink).clickAndHold().build().perform();
-				
-		//adminLink.click();
+
+		Actions act = new Actions(WebDriverFactory.getDriver());
+		act.moveToElement(Waits.clickable(adminLink)).click().build().perform();
 		AdminPage ap = new AdminPage();
 		return ap;
 	}
 
-	public EmployeeListPage clickPimLinks() throws InterruptedException {
-		Thread.sleep(1000);
-		pimLink.click();
+	public EmployeeListPage clickPimLinks() {
+		Waits.click(pimLink);
 		EmployeeListPage el = new EmployeeListPage();
 		return el;
 	}
 
 	public CandidateListPage clickRecruitmentLink() {
-		recruitmentLink.click();
+		Waits.click(recruitmentLink);
 		CandidateListPage cl = new CandidateListPage();
 		return cl;
 	}

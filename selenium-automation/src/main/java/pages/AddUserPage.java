@@ -3,47 +3,60 @@ package pages;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
-import org.openqa.selenium.support.ui.Select;
 
+import common.Oxd;
+import common.Waits;
 import common.WebDriverFactory;
 
+/** Admin > Add User form. */
 public class AddUserPage {
 
-	@FindBy(id = "systemUser_userType")
+	@FindBy(xpath = "//label[normalize-space()='User Role']/ancestor::div[contains(@class,'oxd-input-group')]//div[contains(@class,'oxd-select-text-input')]")
 	private WebElement userTypeDropdown;
-	@FindBy(xpath = "//input[@id='systemUser_employeeName_empName']")
+
+	@FindBy(xpath = "//label[normalize-space()='Employee Name']/ancestor::div[contains(@class,'oxd-input-group')]//input")
 	private WebElement empName;
-	@FindBy(xpath = "//input[@name='systemUser[userName]']")
+
+	@FindBy(xpath = "//label[normalize-space()='Username']/ancestor::div[contains(@class,'oxd-input-group')]//input")
 	private WebElement userName;
-	@FindBy(name = "systemUser[status]")
+
+	@FindBy(xpath = "//label[normalize-space()='Status']/ancestor::div[contains(@class,'oxd-input-group')]//div[contains(@class,'oxd-select-text-input')]")
 	private WebElement userStatus;
-	@FindBy(xpath = "//input[@id='systemUser_password']")
+
+	@FindBy(xpath = "//label[normalize-space()='Password']/ancestor::div[contains(@class,'oxd-input-group')]//input")
 	private WebElement password;
-	@FindBy(xpath = "//input[@id='systemUser_confirmPassword']")
+
+	@FindBy(xpath = "//label[normalize-space()='Confirm Password']/ancestor::div[contains(@class,'oxd-input-group')]//input")
 	private WebElement confirmPassword;
-	@FindBy(xpath = "//input[@type='button' and @value='Save']")
+
+	@FindBy(xpath = "//button[@type='submit' and normalize-space()='Save']")
 	private WebElement saveButton;
-	
+
 	public AddUserPage() {
 		PageFactory.initElements(WebDriverFactory.getDriver(), this);
 	}
 
+	/**
+	 * @param strUserTypeDropdown "Admin" or "ESS"
+	 * @param strEmpName          text typed into the Employee Name box; the first matching
+	 *                            employee is chosen, so a partial name works
+	 * @param strUserStatus       "Enabled" or "Disabled"
+	 */
 	public AdminPage verifyAddUserTest(String strUserTypeDropdown, String strEmpName, String strUserName,
-			String strUserStatus, String strPassword, String strConfirmPassword) throws InterruptedException {
-		Select userRole = new Select(userTypeDropdown);
-		userRole.selectByVisibleText(strUserTypeDropdown);
-		empName.sendKeys(strEmpName);
-		userName.sendKeys(strUserName);
-		Select status = new Select(userStatus);
-		status.selectByVisibleText(strUserStatus);
-		password.sendKeys(strPassword);
-		confirmPassword.sendKeys(strConfirmPassword);
-		Thread.sleep(1000);
-		saveButton.click();
+			String strUserStatus, String strPassword, String strConfirmPassword) {
+		Oxd.select(userTypeDropdown, strUserTypeDropdown);
+		String employee = Oxd.autocomplete(empName, strEmpName);
+		System.out.println("Employee chosen for new user: " + employee);
+		Oxd.select(userStatus, strUserStatus);
+		Oxd.type(userName, strUserName);
+		Oxd.type(password, strPassword);
+		Oxd.type(confirmPassword, strConfirmPassword);
+		Oxd.click(saveButton);
+		// On success OrangeHRM returns to the user list.
+		Waits.urlContains("/admin/viewSystemUsers");
 		AdminPage ap = new AdminPage();
 		return ap;
 
 	}
-	
 
 }
