@@ -1,0 +1,3 @@
+Sample resume used by the automated tests.
+Name: Test Candidate
+Skills: Testing, Selenium, TestNG

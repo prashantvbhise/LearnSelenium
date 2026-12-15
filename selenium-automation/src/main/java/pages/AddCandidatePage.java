@@ -3,46 +3,46 @@ package pages;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
-import org.openqa.selenium.support.ui.Select;
 
+import common.Oxd;
+import common.Waits;
 import common.WebDriverFactory;
 
+/** Recruitment > Candidates > Add Candidate form. */
 public class AddCandidatePage {
 
-	@FindBy(id = "addCandidate_firstName")
+	@FindBy(name = "firstName")
 	private WebElement firstName;
 
-	@FindBy(name = "addCandidate[middleName]")
+	@FindBy(name = "middleName")
 	private WebElement middleName;
 
-	@FindBy(id = "addCandidate_lastName")
+	@FindBy(name = "lastName")
 	private WebElement lastName;
 
-	@FindBy(id = "addCandidate_email")
+	@FindBy(xpath = "//label[normalize-space()='Email']/ancestor::div[contains(@class,'oxd-input-group')]//input")
 	private WebElement emailId;
 
-	@FindBy(name = "addCandidate[contactNo]")
+	@FindBy(xpath = "//label[normalize-space()='Contact Number']/ancestor::div[contains(@class,'oxd-input-group')]//input")
 	private WebElement contactNo;
 
-	@FindBy(xpath = "//select[@id='addCandidate_vacancy']")
+	@FindBy(xpath = "//label[normalize-space()='Vacancy']/ancestor::div[contains(@class,'oxd-input-group')]//div[contains(@class,'oxd-select-text-input')]")
 	private WebElement jobVacancyDrpd;
 
-	@FindBy(xpath = "//input[@name='addCandidate[resume]']")
+	@FindBy(xpath = "//input[@type='file']")
 	private WebElement candidateResume;
 
-	@FindBy(xpath = "//input[@id='addCandidate_keyWords']")
+	@FindBy(xpath = "//label[normalize-space()='Keywords']/ancestor::div[contains(@class,'oxd-input-group')]//input")
 	private WebElement candidateKeyword;
 
-	@FindBy(id = "addCandidate_appliedDate")
-	private WebElement candidateAppliedDate;
-
-	@FindBy(id = "addCandidate_comment")
+	@FindBy(xpath = "//label[normalize-space()='Notes']/ancestor::div[contains(@class,'oxd-input-group')]//textarea")
 	private WebElement addComment;
 
-	@FindBy(xpath = "//input[@name='addCandidate[consentToKeepData]']")
+	/** The real checkbox is hidden; this span is what users click. */
+	@FindBy(xpath = "//label[normalize-space()='Consent to keep data']/ancestor::div[contains(@class,'oxd-input-group')]//span[contains(@class,'oxd-checkbox-input')]")
 	private WebElement consentCheckbox;
 
-	@FindBy(xpath = "//input[@type='button' and @value='Save']")
+	@FindBy(xpath = "//button[@type='submit' and normalize-space()='Save']")
 	private WebElement saveButton;
 
 	public AddCandidatePage() {
@@ -50,25 +50,35 @@ public class AddCandidatePage {
 		PageFactory.initElements(WebDriverFactory.getDriver(), this);
 	}
 
+	/**
+	 * @param strJobVaccancy vacancy name exactly as shown in the dropdown, or empty to leave
+	 *                       it unset (Vacancy is optional, and the demo site's vacancies change)
+	 * @param strResumePath  absolute path of a .txt/.pdf/.doc(x)/.odt/.rtf file, or empty
+	 *
+	 * Date of Application is left at its default (today).
+	 */
 	public CandidateListPage verifyAddingCandidate(String strFirstName, String strMiddleName, String strLastName,
 			String strEmailId, String strContactNo, String strJobVaccancy, String strResumePath, String strKeyword,
-			String strAddComment) throws InterruptedException {
-		firstName.sendKeys(strFirstName);
-		middleName.sendKeys(strMiddleName);
-		lastName.sendKeys(strLastName);
-		emailId.sendKeys(strEmailId);
-		contactNo.sendKeys(strContactNo);
-		Select jobVaccancy = new Select(jobVacancyDrpd);
-		jobVaccancy.selectByVisibleText(strJobVaccancy);
-		candidateResume.sendKeys(strResumePath);
-		candidateKeyword.sendKeys(strKeyword);
-		candidateAppliedDate.clear();
-		candidateAppliedDate.sendKeys("2022-07-13");
-		Thread.sleep(2000);
-		addComment.click();
-		addComment.sendKeys(strAddComment);
-		consentCheckbox.click();
-		saveButton.click();
+			String strAddComment) {
+		Oxd.type(firstName, strFirstName);
+		Oxd.type(middleName, strMiddleName);
+		Oxd.type(lastName, strLastName);
+		if (strJobVaccancy != null && !strJobVaccancy.isEmpty()) {
+			Oxd.select(jobVacancyDrpd, strJobVaccancy);
+		}
+		Oxd.type(emailId, strEmailId);
+		Oxd.type(contactNo, strContactNo);
+		if (strResumePath != null && !strResumePath.isEmpty()) {
+			// File inputs are hidden; sendKeys still works on them, so no visibility wait here.
+			candidateResume.sendKeys(strResumePath);
+		}
+		Oxd.type(candidateKeyword, strKeyword);
+		Oxd.type(addComment, strAddComment);
+		Oxd.click(consentCheckbox);
+		Oxd.click(saveButton);
+		// On success OrangeHRM opens the new candidate's profile: /recruitment/addCandidate/{id}
+		Waits.urlMatches("/recruitment/addCandidate/\\d+");
+		System.out.println("Candidate added: " + WebDriverFactory.getDriver().getCurrentUrl());
 		CandidateListPage cl = new CandidateListPage();
 		return cl;
 
