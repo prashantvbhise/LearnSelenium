@@ -1,5 +1,9 @@
+# Eclipse workspace metadata
 /.metadata/
 
-this is just for test
+# TestNG reports (regenerated on every run)
+test-output/
 
-This is for push test
+# Build output
+bin/
+target/
